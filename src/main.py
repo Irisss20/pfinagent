@@ -19,5 +19,10 @@ async def handle_start(message: Message):
 async def main():
     await dp.start_polling(bot)
 
+async def handler(event:dict, context):
+    print(f"{event}")
+    print(f"{context}")
+    return {"statusCode":200, "body":""}
+
 if __name__=='__main__':
     asyncio.run(main())
