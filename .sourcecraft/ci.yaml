@@ -35,7 +35,7 @@ workflows:
           - name: deploy-func
             env:
               ID_TOKEN: ${{ tokens.SERVICE_CONNECTION.id_token }}
-              YC_CA_ID: ${{ tokens.SERVICE_CONNECTION.service_account_id }}
+              YC_SA_ID: ${{ tokens.SERVICE_CONNECTION.service_account_id }}
               YC_FOLDER_ID: ${{ tokens.SERVICE_CONNECTION.folder_id }}
               YC_FUNCTION_NAME: ${{ cubes.format-name.outputs.function_name }}
               YC_FUNCTION_RUNTIME: python311
