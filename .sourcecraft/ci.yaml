@@ -10,9 +10,10 @@ on:
         target_branches: "main"
 
 tokens:
-  SERVICE_CONNECTION_WITH_TOKEN:
-    service_connection: "default-service-connection"
-    scope: org
+  SERVICE_CONNECTION:
+    service_connection: default-service-connection
+    scope: repo
+
 
 workflows:
   deploy-tg-bot-workflow:
