@@ -1,9 +1,11 @@
 import asyncio
+import json
 import os
 
 from aiogram import Bot, Dispatcher
 from aiogram.filters import Command
-from aiogram.types import Message
+from aiogram.types import Message, Update
+
 from dotenv import load_dotenv
 load_dotenv()
 BOT_TOKEN =os.getenv('BOT_TOKEN')
@@ -20,8 +22,12 @@ async def main():
     await dp.start_polling(bot)
 
 async def handler(event:dict, context):
-    print(f"{event}")
-    print(f"{context}")
+    body: str = event["body"]
+    update_data = json.loads(body)
+    await dp.feed_update(
+        bot,
+        Update.model_validate(update_data)
+    )
     return {"statusCode":200, "body":""}
 
 if __name__=='__main__':
