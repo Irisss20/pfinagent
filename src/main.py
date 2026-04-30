@@ -17,6 +17,14 @@ dp = Dispatcher()
 async def handle_start(message: Message):
     await message.answer("Салам!")
 
+@dp.message()
+async def handle_messages(message: Message):
+    text = message.text.lower()
+    if text == "как ты" or text == "как ты?":
+        await message.answer("норм, сам че?")
+    if text == "тоже":
+        await message.answer("аа, базар жок")
+
 
 async def main():
     await dp.start_polling(bot)
