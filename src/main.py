@@ -9,7 +9,7 @@ from aiogram.types import Message
 from google import genai
 from google.genai import types
 
-load_dotenv()
+# load_dotenv()
 BOT_TOKEN = os.getenv('BOT_TOKEN')
 
 bot = Bot(token=BOT_TOKEN)
