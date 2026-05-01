@@ -44,6 +44,7 @@ workflows:
               YC_FUNCTION_NAME: ${{ cubes.format-name.outputs.function_name }}
               YC_FUNCTION_RUNTIME: python311
               YC_FUNCTION_ENTRYPOINT: main.handler
+              YC_FUNCTION_MEMORY: 256m
               SOURCE_PATH: "./src"
               ENVIRONMENT: "BOT_TOKEN=${{ inputs.bot-token }},GOOGLE_API_KEY=${{ inputs.ai-api-key }}"
               PUBLIC: true
