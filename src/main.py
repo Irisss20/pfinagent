@@ -5,6 +5,7 @@ import os
 from aiogram import Bot, Dispatcher
 from aiogram.filters import Command
 from aiogram.types import Message, Update
+from aiogram import F
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -13,11 +14,11 @@ BOT_TOKEN =os.getenv('BOT_TOKEN')
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-@dp.message(Command("start"))
+@dp.message(F.photo)
 async def handle_start(message: Message):
-    await message.answer("Салам!")
+    await message.answer("ОГО фото, вот бы еще узнать что там!")
 
-@dp.message()
+@dp.message(F.text)
 async def handle_messages(message: Message):
     text = message.text.lower()
     if text == "как ты" or text == "как ты?":
