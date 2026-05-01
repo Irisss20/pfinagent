@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 BOT_TOKEN =os.getenv('BOT_TOKEN')
 
-bot = Bot(token=BOT_TOKEN)
+bot = Bot(token="8516330246:AAHEnHjtcI8MNYeTzHKkHDERVhgGyyvCjOE")
 dp = Dispatcher()
 
 @dp.message(F.photo)
