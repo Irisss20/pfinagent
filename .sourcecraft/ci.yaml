@@ -20,6 +20,10 @@ workflows:
         type: string
         default: "${{secrets.BOT_TOKEN}}"
         description: Your Telegram bot token from BotFather
+      ai-api-key:
+        type: string
+        default: "${{secrets.GOOGLE_API_KEY}}"
+        description: Google Gemini API Key
     env:
       YC_BOT_NAME: ${{ inputs.bot-username }}
       TG_BOT_TOKEN: ${{ inputs.bot-token }}
@@ -41,7 +45,7 @@ workflows:
               YC_FUNCTION_RUNTIME: python311
               YC_FUNCTION_ENTRYPOINT: main.handler
               SOURCE_PATH: "./src"
-              ENVIRONMENT: "BOT_TOKEN=${{ inputs.bot-token }}"
+              ENVIRONMENT: "BOT_TOKEN=${{ inputs.bot-token }},GOOGLE_API_KEY=${{ inputs.ai-api-key }}"
               PUBLIC: true
             image: cr.yandex/sourcecraft/yc-function:latest
 

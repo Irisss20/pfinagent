@@ -1,7 +1,8 @@
 import asyncio
 import os
-from dotenv import load_dotenv
-
+# from dotenv import load_dotenv
+import json
+from aiogram.types import Update
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import Message
@@ -52,10 +53,18 @@ async def handle_messages(message: Message):
         await message.answer("Произошла ошибка при обращении к нейросети. Попробуй позже.")
         print(f"Ошибка Gemini: {e}")
 
-async def main():
-    print("Бот запущен!")
-    await bot.delete_webhook(drop_pending_updates=True)
-    await dp.start_polling(bot)
+async def handler(event: dict, context):
+    body = event.get("body")
+    if not body:
+        return {"statusCode": 200, "body": "OK"}
+
+    update_data = json.loads(body)
+    update = Update.model_validate(update_data)
+
+    # Скармливаем апдейт диспатчеру aiogram
+    await dp.feed_update(bot, update)
+
+    return {"statusCode": 200, "body": "OK"}
 
 if __name__ == '__main__':
     asyncio.run(main())
