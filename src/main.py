@@ -9,21 +9,14 @@ from google.genai import types
 
 BOT_TOKEN = os.getenv('BOT_TOKEN')
 GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY')
-
-# Читаем URL воркера и добавляем протокол, если его нет
-# Для HttpOptions(base_url) нужна полная ссылка с https://
 CLOUDFLARE_WORKER_URL = os.getenv('CLOUDFLARE_WORKER_URL', '')
-if not CLOUDFLARE_WORKER_URL.startswith('http'):
-    CLOUDFLARE_WORKER_URL = f"https://{CLOUDFLARE_WORKER_URL}"
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# Инициализируем клиент Google
 client = genai.Client(
     api_key=GOOGLE_API_KEY,
     http_options=types.HttpOptions(
-        api_version='v1beta',
         base_url=CLOUDFLARE_WORKER_URL
     )
 )
@@ -31,20 +24,14 @@ client = genai.Client(
 user_chats = {}
 
 async def ask_gemini(user_id: int, text: str) -> str:
-    """Отправляет запрос в нейросеть с учетом истории диалога"""
-
-    # Если истории нет — создаем новую
     if user_id not in user_chats:
         user_chats[user_id] = []
 
-    # Добавляем новое сообщение пользователя
     user_chats[user_id].append({"role": "user", "parts": [{"text": text}]})
 
-    # Оставляем только последние 20 сообщений
     if len(user_chats[user_id]) > 20:
         user_chats[user_id] = user_chats[user_id][-20:]
 
-    # Запрос к Гуглу (полетит через твой воркер)
     response = await client.aio.models.generate_content(
         model='gemini-2.5-flash-lite',
         contents=user_chats[user_id],
@@ -54,10 +41,7 @@ async def ask_gemini(user_id: int, text: str) -> str:
     )
 
     bot_reply = response.text
-
-    # Сохраняем ответ бота
     user_chats[user_id].append({"role": "model", "parts": [{"text": bot_reply}]})
-
     return bot_reply
 
 
@@ -79,13 +63,11 @@ async def handle_messages(message: Message):
     try:
         reply = await ask_gemini(user_id, text)
         await message.answer(reply)
-
     except Exception as e:
         print(f"❌ Ошибка нейросети: {str(e)}")
-        await message.answer("⚠️ Произошла ошибка при обращении к мозгам. Попробуй чуть позже.")
+        await message.answer("⚠️ Произошла ошибка. Попробуй чуть позже.")
 
 
-# --- Точка входа для Яндекс Облака ---
 async def handler(event: dict, context):
     body = event.get("body")
     if not body:
