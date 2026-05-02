@@ -8,12 +8,11 @@ tokens:
     service_connection: default-service-connection
     scope: repo
 
-
 workflows:
   deploy-tg-bot-workflow:
     inputs:
       bot-username:
-        type: string #- name: Field does not match the pattern /|[a-z][-a-z0-9]{1,61}[a-z0-9]/
+        type: string
         required: true
         description: Your Telegram bot username without _bot from BotFather. Name must match the pattern /|[a-z][-a-z0-9]{1,61}[a-z0-9]/
       bot-token:
@@ -24,6 +23,11 @@ workflows:
         type: string
         default: "${{secrets.GOOGLE_API_KEY}}"
         description: Google Gemini API Key
+      # Добавили инпут для Cloudflare
+      cloudflare-url:
+        type: string
+        default: "${{secrets.CLOUDFLARE_WORKER_URL}}"
+        description: Cloudflare Worker URL proxy
     env:
       YC_BOT_NAME: ${{ inputs.bot-username }}
       TG_BOT_TOKEN: ${{ inputs.bot-token }}
@@ -46,7 +50,8 @@ workflows:
               YC_FUNCTION_ENTRYPOINT: main.handler
               YC_FUNCTION_MEMORY: 512m
               SOURCE_PATH: "./src"
-              ENVIRONMENT: "BOT_TOKEN=${{ inputs.bot-token }},GOOGLE_API_KEY=${{ inputs.ai-api-key }}"
+              # Аккуратно пробросили все 3 переменные
+              ENVIRONMENT: "BOT_TOKEN=${{ inputs.bot-token }},GOOGLE_API_KEY=${{ inputs.ai-api-key }},CLOUDFLARE_WORKER_URL=${{ inputs.cloudflare-url }}"
               PUBLIC: true
             image: cr.yandex/sourcecraft/yc-function:latest
 
@@ -76,4 +81,3 @@ workflows:
               paths:
                 - invoke_url.txt
                 - deployment_location.txt
-
