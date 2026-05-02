@@ -3,25 +3,28 @@ import json
 from aiogram.types import Update
 from aiogram import Bot, Dispatcher, F
 from aiogram.types import Message
+from aiogram.filters import CommandStart
 from google import genai
 from google.genai import types
 
 BOT_TOKEN = os.getenv('BOT_TOKEN')
 GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY')
-# Берем URL воркера, но УБИРАЕМ https:// и слеши на конце
-# Гугловскому SDK нужен только хост: twilight-mountain-11bd.sredabkru.workers.dev
-CLOUDFLARE_WORKER_URL = os.getenv('CLOUDFLARE_WORKER_URL', '').replace('https://', '').rstrip('/')
+
+# Читаем URL воркера и добавляем протокол, если его нет
+# Для HttpOptions(base_url) нужна полная ссылка с https://
+CLOUDFLARE_WORKER_URL = os.getenv('CLOUDFLARE_WORKER_URL', '')
+if not CLOUDFLARE_WORKER_URL.startswith('http'):
+    CLOUDFLARE_WORKER_URL = f"https://{CLOUDFLARE_WORKER_URL}"
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# Инициализируем клиент Google с кастомным endpoint (твоим воркером)
+# Инициализируем клиент Google
 client = genai.Client(
     api_key=GOOGLE_API_KEY,
-    http_options={'api_version': 'v1beta'},
-    client_options=types.ClientOptions(
-        # SDK само подставит https:// и правильные пути к этой строке
-        api_endpoint=CLOUDFLARE_WORKER_URL
+    http_options=types.HttpOptions(
+        api_version='v1beta',
+        base_url=CLOUDFLARE_WORKER_URL
     )
 )
 
