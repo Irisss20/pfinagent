@@ -46,8 +46,8 @@ workflows:
               YC_SA_ID: ${{ tokens.SERVICE_CONNECTION.service_account_id }}
               YC_FOLDER_ID: ${{ tokens.SERVICE_CONNECTION.folder_id }}
               YC_FUNCTION_NAME: ${{ cubes.format-name.outputs.function_name }}
-              YC_FUNCTION_RUNTIME: python311
-              YC_FUNCTION_ENTRYPOINT: main.handler
+              YC_FUNCTION_RUNTIME: java21          # или java17
+              YC_FUNCTION_ENTRYPOINT: com.example.Handler  # твой класс с полным путём
               YC_FUNCTION_MEMORY: 512m
               SOURCE_PATH: "./src"
               # Аккуратно пробросили все 3 переменные
