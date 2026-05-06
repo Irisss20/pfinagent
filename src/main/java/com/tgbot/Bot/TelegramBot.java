@@ -21,40 +21,9 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
 
     @Override
     public void consume(Update update) {
-        executor.execute(() -> {log.info("Получил сообщение");
-        try {
-            log.info(returnMethod(update));
-            log.info(returnMethod2(update));
-            log.info(returnMethod3(update));
-            log.info(returnMethod4(update));
-        } catch (InterruptedException e) {
-            log.error("Ошибка потоков");
-        }
-    });
-    }
-
-    String returnMethod(Update update) throws InterruptedException {
-        log.info("Метод один");
-//        Thread.sleep(2000);
-
-        return update.getMessage().getFrom().getId() + "- Пользователь";
-    }
-    String returnMethod2(Update update) throws InterruptedException {
-        log.info("Метод два");
-        Thread.sleep(4000);
-
-        return update.getMessage().getFrom().getId() + "- Пользователь";
-    }
-    String returnMethod3(Update update) throws InterruptedException {
-        log.info("Метод три");
-        Thread.sleep(6000);
-
-        return update.getMessage().getFrom().getId() + "- Пользователь";
-    }
-    String returnMethod4(Update update) throws InterruptedException {
-        log.info("Метод четыре");
-        Thread.sleep(8000);
-
-        return update.getMessage().getFrom().getId() + "- Пользователь";
+        executor.execute(() -> {
+            log.info("Получил сообщение");
+            });
     }
 }
+
