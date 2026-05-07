@@ -26,8 +26,10 @@ class UserServiceTest {
 
         UserEntity saved =  userRepository.save(userEntity);
 
-        assertThat(saved.getUserId().equals(1L));
-        assertThat(saved.getEmail().equals("test@test.com"));
+        assertThat(saved.getUserId().equals(1L)).isTrue();
+        assertThat(saved.getEmail().equals("test@test.com")).isTrue();
     }
+
+
 
 }

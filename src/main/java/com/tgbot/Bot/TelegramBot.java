@@ -1,29 +1,21 @@
 package com.tgbot.Bot;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
+import com.tgbot.services.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
 import org.telegram.telegrambots.meta.api.objects.Update;
-
-import java.util.concurrent.Executor;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 @Component
-public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
-    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
+@RequiredArgsConstructor
+public class TelegramBot {
+    private final UserService userService;
 
-    @Qualifier("executorTask")
-    private final Executor executor;
-    public TelegramBot(@Qualifier("executorTask") Executor executor) {
-        this.executor = executor;
-    }
-
-    @Override
-    public void consume(Update update) {
-        executor.execute(() -> {
-            log.info("Получил сообщение");
-            });
+    public void handleUserMessage(Update update){
+        try {
+        userService.sendMessage(update);
+        } catch (TelegramApiException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
-
