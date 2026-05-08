@@ -1,5 +1,7 @@
 package com.tgbot.entity;
 
+import com.tgbot.enums.UserSubscriptionState;
+import com.tgbot.enums.UserUsabilityState;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -16,11 +18,11 @@ public class UserEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "email", unique = true, length = 255)
-    private String email;
+    @Enumerated(EnumType.STRING)
+    private UserUsabilityState usabilityState;
 
-    @Column(name = "first_name")
-    private String firstName;
+    @Enumerated(EnumType.STRING)
+    private UserSubscriptionState subscriptionState;
 
     @CreationTimestamp
     @Column(name = "joined_at", nullable = false)

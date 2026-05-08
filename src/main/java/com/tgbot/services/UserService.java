@@ -1,33 +1,94 @@
 package com.tgbot.services;
 
+import com.tgbot.entity.UserEntity;
+import com.tgbot.entity.UserProfileEntity;
+import com.tgbot.enums.UserSubscriptionState;
+import com.tgbot.enums.UserUsabilityState;
+import com.tgbot.repository.UserProfileRepository;
 import com.tgbot.repository.UserRepository;
+import com.tgbot.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
-import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import org.telegram.telegrambots.meta.generics.TelegramClient;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
-    private final TelegramClient telegramClient;
+    private final UserProfileRepository userProfileRepository;
 
-    private  boolean checkUserExists(Long userId){
-        if(userRepository.existsById(userId)){
-            System.out.println("User is in the DB");
-            return true;
-        }
-            System.out.println("User is NOT in the DB");
-            return false;
+
+    @Transactional
+    public <T extends Number> void userFirstTimeState(Long id, T unixTime, String name) {
+        UserEntity user = userRepository.findByUserId(id).orElse(new UserEntity());
+        user.setUserId(id);
+        user.setJoinedAt(TimeUtil.convertTime(unixTime));
+        user.setUsabilityState(UserUsabilityState.SIGN_UP_STAGE);
+        user.setSubscriptionState(UserSubscriptionState.UNDEFINED);
+        userRepository.save(user);
+        log.info("Пользователь отслеживается...");
+    }
+    // ПОКА ЧТО НЕВАЛИДНЫЙ МЕТОД
+//    @Transactional
+//    public void registerUser(Long id, String name, BigDecimal amountOfMoney){
+//        UserEntity user = userRepository.findByUserId(id).orElseThrow();
+//        UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
+//        userProfile.setUser(user);
+//        userProfile.setBalance(amountOfMoney);
+//        userProfileRepository.save(userProfile);
+//        user.setUsabilityState(UserUsabilityState.REGISTERED);
+//        log.info("Профиль создан для {}", id);
+//    }
+
+    @Transactional
+    public void registerUserName(Long id, String name){
+        UserEntity user = userRepository.findByUserId(id).orElseThrow();
+        UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
+        userProfile.setFirstName(name);
+        userProfile.setUser(user);
+        userProfileRepository.save(userProfile);
     }
 
-    public void sendMessage(Update update) throws TelegramApiException {
-
-        SendMessage sendMessage = new SendMessage(String.valueOf(update.getMessage().getChatId()),
-                "я получил сообщение...");
-            telegramClient.execute(sendMessage);
-
+    @Transactional
+    public void registerUserEmail(Long id, String email){
+        UserEntity user = userRepository.findByUserId(id).orElseThrow();
+        UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
+        userProfile.setEmail(email);
+        userProfile.setUser(user);
+        userProfileRepository.save(userProfile);
     }
+
+    @Transactional
+    public void deleteUserFingerprint(Long id){
+        userRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void changeUserState(Long id, UserUsabilityState state){
+        UserEntity user = userRepository.findByUserId(id).orElseThrow();
+        user.setUsabilityState(state);
+    }
+
+    public UserUsabilityState getUserState(Long id){
+        UserEntity user = userRepository.findByUserId(id).orElseThrow();
+        return user.getUsabilityState();
+    }
+
+    public UserUsabilityState newbieState(){
+        return UserUsabilityState.NEWBIE;
+    }
+
+    public boolean ifUserExists(Long id){
+        return userRepository.existsById(id);
+    }
+    public boolean ifEmailExists(String text){
+        return userProfileRepository.existsByEmail(text);
+    }
+    
 }

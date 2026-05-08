@@ -10,6 +10,9 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 
 import java.util.concurrent.Executor;
 
+/*
+* только настройка многопоточности и метод для перенаправления потоков(точка входа)
+*/
 @Component
 public class UpdateDispatcher implements LongPollingSingleThreadUpdateConsumer {
     private static final Logger log = LoggerFactory.getLogger(UpdateDispatcher.class);
