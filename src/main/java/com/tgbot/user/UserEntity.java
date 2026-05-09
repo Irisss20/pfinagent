@@ -1,7 +1,7 @@
-package com.tgbot.entity;
+package com.tgbot.user;
 
-import com.tgbot.enums.UserSubscriptionState;
-import com.tgbot.enums.UserUsabilityState;
+import com.tgbot.side.enums.UserSubscriptionState;
+import com.tgbot.side.enums.UserUsabilityState;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

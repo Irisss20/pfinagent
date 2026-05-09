@@ -1,12 +1,13 @@
 package com.tgbot.Bot;
-import com.tgbot.entity.UserEntity;
-import com.tgbot.enums.UserUsabilityState;
-import com.tgbot.repository.UserRepository;
-import com.tgbot.services.RegistrationWrapperService;
+import com.tgbot.ai.AiService;
+import com.tgbot.user.UserEntity;
+import com.tgbot.side.enums.UserUsabilityState;
+import com.tgbot.user.UserRepository;
+import com.tgbot.side.service.RegistrationWrapperService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.tgbot.services.MessageService;
-import com.tgbot.services.UserService;
+import com.tgbot.message.MessageService;
+import com.tgbot.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
@@ -19,6 +20,7 @@ public class BotManager {
     private final UserService userService;
     private final UserRepository userRepository;
     private final RegistrationWrapperService registrationWrapperService;
+    private final AiService aiService;
 
     public void firstMessageHandler(Update update) {
         Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
@@ -73,6 +75,8 @@ public class BotManager {
     }
 
     public void simpleHandler (Update update){
+        String send = aiService.askClaude(update.getMessage().getText());
+        messageService.sendCustomMessage(String.valueOf(update.getMessage().getFrom().getId()), send);
 
     }
 }

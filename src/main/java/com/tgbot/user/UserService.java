@@ -1,12 +1,8 @@
-package com.tgbot.services;
+package com.tgbot.user;
 
-import com.tgbot.entity.UserEntity;
-import com.tgbot.entity.UserProfileEntity;
-import com.tgbot.enums.UserSubscriptionState;
-import com.tgbot.enums.UserUsabilityState;
-import com.tgbot.repository.UserProfileRepository;
-import com.tgbot.repository.UserRepository;
-import com.tgbot.util.TimeUtil;
+import com.tgbot.side.enums.UserSubscriptionState;
+import com.tgbot.side.enums.UserUsabilityState;
+import com.tgbot.side.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

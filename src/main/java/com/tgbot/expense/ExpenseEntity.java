@@ -1,36 +1,37 @@
-package com.tgbot.entity;
+package com.tgbot.expense;
 
+import com.tgbot.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.Date;
 
 @Entity
 @NoArgsConstructor
 @Getter
 @Setter
-@Table(name = "messages")
-public class MessageEntity {
+@Table(name = "expenses")
+public class ExpenseEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long messageId;
+    private Long expensesId;
 
-    @Column(name = "text_column")
-    private String text;
+    @Column(name = "amount", precision = 19, scale = 2)
+    private BigDecimal amount;
 
-    @CreationTimestamp
-    @Column(name = "created_at")
-    private OffsetDateTime createdAt;
+    @Column(name = "description")
+    private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-
-
+    @CreationTimestamp
+    @Column(name = "createdAt")
+    private OffsetDateTime createdAt;
 }

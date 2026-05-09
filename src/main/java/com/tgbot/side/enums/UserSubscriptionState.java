@@ -1,4 +1,4 @@
-package com.tgbot.enums;
+package com.tgbot.side.enums;
 
 public enum UserSubscriptionState {
     ALLOWED,

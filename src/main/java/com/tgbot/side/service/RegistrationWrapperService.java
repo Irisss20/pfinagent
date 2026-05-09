@@ -1,8 +1,9 @@
-package com.tgbot.services;
+package com.tgbot.side.service;
 
-import com.tgbot.Bot.BotManager;
-import com.tgbot.enums.UserUsabilityState;
-import com.tgbot.util.DataInputValidation;
+import com.tgbot.side.enums.UserUsabilityState;
+import com.tgbot.message.MessageService;
+import com.tgbot.user.UserService;
+import com.tgbot.side.util.DataInputValidation;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

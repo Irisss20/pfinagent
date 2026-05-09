@@ -1,9 +1,8 @@
 package com.tgbot.Bot;
 
-import com.tgbot.config.BotConfig;
+import com.tgbot.Bot.config.BotConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;

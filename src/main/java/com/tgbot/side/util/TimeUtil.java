@@ -1,4 +1,4 @@
-package com.tgbot.util;
+package com.tgbot.side.util;
 
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;

@@ -1,7 +1,5 @@
-package com.tgbot.repository;
+package com.tgbot.user;
 
-import com.tgbot.entity.UserEntity;
-import com.tgbot.entity.UserProfileEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

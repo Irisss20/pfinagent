@@ -1,7 +1,5 @@
-package com.tgbot.repository;
+package com.tgbot.expense;
 
-import com.tgbot.entity.ExpenseEntity;
-import org.hibernate.sql.ast.tree.expression.JdbcParameter;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

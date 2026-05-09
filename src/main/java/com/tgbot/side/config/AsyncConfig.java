@@ -1,4 +1,4 @@
-package com.tgbot.config;
+package com.tgbot.side.config;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;

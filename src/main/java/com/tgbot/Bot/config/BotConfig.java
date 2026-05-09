@@ -1,4 +1,4 @@
-package com.tgbot.config;
+package com.tgbot.Bot.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,4 +1,4 @@
-package com.tgbot.util;
+package com.tgbot.side.util;
 
 import org.springframework.stereotype.Component;
 import javax.crypto.Cipher;
@@ -7,8 +7,8 @@ import javax.crypto.spec.GCMParameterSpec;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import static com.tgbot.config.EncryptionConfig.decode;
-import static com.tgbot.config.EncryptionConfig.encode;
+import static com.tgbot.side.config.EncryptionConfig.decode;
+import static com.tgbot.side.config.EncryptionConfig.encode;
 
 @Component
 public class EncryptionUtil {

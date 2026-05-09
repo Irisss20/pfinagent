@@ -1,11 +1,10 @@
 package com.tgbot.Bot;
 
-import com.tgbot.enums.UserUsabilityState;
-import com.tgbot.services.UserService;
+import com.tgbot.side.enums.UserUsabilityState;
+import com.tgbot.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.telegram.telegrambots.meta.api.objects.Update;
 

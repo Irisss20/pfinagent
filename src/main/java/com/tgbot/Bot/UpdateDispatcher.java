@@ -1,6 +1,6 @@
 package com.tgbot.Bot;
 
-import com.tgbot.services.UserService;
+import com.tgbot.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;

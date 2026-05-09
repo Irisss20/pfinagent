@@ -1,4 +1,4 @@
-package com.tgbot.entity;
+package com.tgbot.user;
 
 import jakarta.persistence.*;
 import lombok.Getter;

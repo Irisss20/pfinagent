@@ -1,0 +1,53 @@
+package com.tgbot.ai;
+
+import com.tgbot.Bot.config.BotConfig;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ai.anthropic.api.AnthropicApi;
+@Service
+public class AiService {
+
+    private final ChatClient gemini; // Инжектим тот самый клиент из конфига
+    private final ChatClient claude; // Инжектим тот самый клиент из конфига
+    private static final Logger log = LoggerFactory.getLogger(AiService.class);
+
+    public AiService(@Qualifier("googleChatClient") ChatClient gemini, @Qualifier("anthropicChatClient") ChatClient claude) {
+        this.gemini = gemini;
+        this.claude = claude;
+    }
+
+    public String askGemini(String userMessage) {
+        log.info("Отправка запроса в ИИ...");
+
+        return gemini.prompt()
+                .user(userMessage)
+                .call()
+                .content();
+    }
+    public String askClaude(String userMessage) {
+        log.info("Отправка запроса в ИИ...");
+
+        return claude.prompt()
+                .user(userMessage)
+                .call()
+                .content();
+    }
+
+    public ChatClient.CallResponseSpec askGeminiA(String userMessage) {
+        log.info("Отправка запроса в ИИ...");
+
+        return gemini.prompt()
+                .user("Анализируй")
+                .options(GoogleGenAiChatOptions.builder()
+                        .model("gemini-2.5-pro")
+                        .thinkingBudget(8192)
+                        .build())
+                .call();
+    }
+}

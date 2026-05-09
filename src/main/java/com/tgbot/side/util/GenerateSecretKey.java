@@ -1,7 +1,5 @@
-package com.tgbot.util;
+package com.tgbot.side.util;
 
-
-import jakarta.persistence.GeneratedValue;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;

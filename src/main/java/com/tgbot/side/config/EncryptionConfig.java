@@ -1,4 +1,4 @@
-package com.tgbot.config;
+package com.tgbot.side.config;
 
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
