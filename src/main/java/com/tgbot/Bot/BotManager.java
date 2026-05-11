@@ -1,5 +1,9 @@
 package com.tgbot.Bot;
+
+import com.tgbot.ai.AiManager;
 import com.tgbot.ai.AiService;
+import com.tgbot.side.enums.UserSubscriptionState;
+import com.tgbot.subsciption.SubscriptionService;
 import com.tgbot.user.UserEntity;
 import com.tgbot.side.enums.UserUsabilityState;
 import com.tgbot.user.UserRepository;
@@ -21,6 +25,8 @@ public class BotManager {
     private final UserRepository userRepository;
     private final RegistrationWrapperService registrationWrapperService;
     private final AiService aiService;
+    private final AiManager aiManager;
+    private final SubscriptionService subscriptionService;
 
     public void firstMessageHandler(Update update) {
         Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
@@ -28,7 +34,7 @@ public class BotManager {
         String userName = update.getMessage().getFrom().getFirstName();
 
         userService.userFirstTimeState(userId, msgTime, userName);
-        messageService.sendCustomMessage(String.valueOf(userId), "Здравствуй " + update.getMessage().getFrom().getFirstName()
+        messageService.sendCustomMessage(userId, "Здравствуйте, " + update.getMessage().getFrom().getFirstName()
                 + "\nДля работы с ботом надо принять условия для работы"
                 + "\nНапишите \"принимаю\"");
     }
@@ -45,17 +51,17 @@ public class BotManager {
         switch (switchIn) {
             case "принимаю" -> {
                 userService.changeUserState(userId, UserUsabilityState.WAITING_NAME);
-                messageService.sendCustomMessage(String.valueOf(userId), "Введите ваше имя для регистрации");
+                messageService.sendCustomMessage(userId, "Введите ваше имя для регистрации");
 
             }
             case "не принимаю" -> {
                 userService.deleteUserFingerprint(userId);
-                messageService.sendCustomMessage(String.valueOf(userId), "Ваш цифровой след удалён из базы данных. Для регистрации, отправьте новое сообщение...");
+                messageService.sendCustomMessage(userId, "Ваш цифровой след удалён из базы данных. Для регистрации, отправьте новое сообщение...");
             }
+            default ->
+                    messageService.sendCustomMessage(userId, "Пожалуйста, напишите четко: 'Принимаю' или 'Пе принимаю'");
 
         }
-
-
     }
 
     public void getRegisterHandler(Update update) {
@@ -68,16 +74,45 @@ public class BotManager {
 
         UserUsabilityState newState = registrationWrapperService.waitingResponse(userId, update.getMessage().getText(), state);
         if (newState == UserUsabilityState.REGISTERED) {
-            messageService.sendCustomMessage(String.valueOf(userId), "Спасибо за регистрацию!");// ПЛЮС вызов ИИ
+            messageService.sendCustomMessage(userId, "Спасибо за регистрацию!");// ПЛЮС вызов ИИ
 
 
         }
     }
 
-    public void simpleHandler (Update update){
-        String send = aiService.askClaude(update.getMessage().getText());
-        messageService.sendCustomMessage(String.valueOf(update.getMessage().getFrom().getId()), send);
+    // Доступ к ИИ после регистрации
+    public void stateHandler(Update update) {
+        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
+        String userText = update.getMessage().getText();
 
+        if(userText.equalsIgnoreCase("1.клод")){
+            subscriptionService.changeUserState(userId, UserSubscriptionState.ALLOWED);
+            messageService.sendCustomMessage(userId, "ВЫБРАН КЛОД");
+        } else if (userText.equalsIgnoreCase("2.гемини")) {
+            subscriptionService.changeUserState(userId, UserSubscriptionState.DENIED);
+            messageService.sendCustomMessage(userId, "ВЫБРАН ГЕМИНИ");
+
+        }
+    }
+
+    public void geminiHandler(Update update){
+        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
+        String userText = update.getMessage().getText();
+        aiManager.responseGemini(userId, userText);
+    }
+    public void claudeHandler(Update update){
+        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
+        String userText = update.getMessage().getText();
+        aiManager.advancedResponseClaude(userId, userText);
+    }
+
+    public void aiHandler(Update update){
+        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
+        String userText = update.getMessage().getText();
+        UserEntity user = userRepository.findByUserId(userId).orElseThrow();
+        UserSubscriptionState state = user.getSubscriptionState();
+
+        aiManager.askAi(userId, userText, state);
     }
 }
 

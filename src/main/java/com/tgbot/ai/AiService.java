@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,14 @@ public class AiService {
                 .call()
                 .content();
     }
+    public ChatResponse claudeRequest(String userMessage) {
+        log.info("Отправка запроса в ИИ...");
+
+        return claude.prompt()
+                .user(userMessage)
+                .call()
+                .chatResponse();
+    }
 
     public ChatClient.CallResponseSpec askGeminiA(String userMessage) {
         log.info("Отправка запроса в ИИ...");
@@ -50,4 +59,16 @@ public class AiService {
                         .build())
                 .call();
     }
+
+    public String templateMsg(){
+        return gemini.prompt()
+                .user(u -> u
+                        .text("Tell me the names of 5 movies whose soundtrack was composed by {composer}")
+                        .param("composer", "John Williams"))
+                .call()
+                .content();
+
+    }
+
+
 }

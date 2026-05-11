@@ -40,7 +40,7 @@ public class UserService {
 //    }
 
     @Transactional
-    public void registerUserName(Long id, String name){
+    public void registerUserName(Long id, String name) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
         userProfile.setFirstName(name);
@@ -49,7 +49,7 @@ public class UserService {
     }
 
     @Transactional
-    public void registerUserEmail(Long id, String email){
+    public void registerUserEmail(Long id, String email) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
         userProfile.setEmail(email);
@@ -58,30 +58,31 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUserFingerprint(Long id){
+    public void deleteUserFingerprint(Long id) {
         userRepository.deleteById(id);
     }
 
     @Transactional
-    public void changeUserState(Long id, UserUsabilityState state){
+    public void changeUserState(Long id, UserUsabilityState state) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         user.setUsabilityState(state);
     }
 
-    public UserUsabilityState getUserState(Long id){
+    public UserUsabilityState getUserState(Long id) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         return user.getUsabilityState();
     }
 
-    public UserUsabilityState newbieState(){
+    public UserUsabilityState newbieState() {
         return UserUsabilityState.NEWBIE;
     }
 
-    public boolean ifUserExists(Long id){
+    public boolean ifUserExists(Long id) {
         return userRepository.existsById(id);
     }
-    public boolean ifEmailExists(String text){
+
+    public boolean ifEmailExists(String text) {
         return userProfileRepository.existsByEmail(text);
     }
-    
+
 }

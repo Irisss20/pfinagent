@@ -1,5 +1,6 @@
-package com.tgbot.Bot;
+package com.tgbot.Bot.longpolling;
 
+import com.tgbot.Bot.TelegramBot;
 import com.tgbot.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

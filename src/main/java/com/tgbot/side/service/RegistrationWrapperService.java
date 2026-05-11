@@ -24,9 +24,9 @@ public class RegistrationWrapperService {
                 if(DataInputValidation.isOnlyLetters(text)){
                     userService.registerUserName(id, text);
                     userService.changeUserState(id, UserUsabilityState.WAITING_EMAIL);
-                    messageService.sendCustomMessage(String.valueOf(id), "Введите почту");
+                    messageService.sendCustomMessage(id, "Введите почту");
                     return UserUsabilityState.WAITING_EMAIL;
-                } else messageService.sendCustomMessage(String.valueOf(id), "Введите валидное имя");
+                } else messageService.sendCustomMessage(id, "Введите валидное имя");
             }
             case WAITING_EMAIL -> {
                 if (DataInputValidation.isEmail(text) && !userService.ifEmailExists(text)){
@@ -34,7 +34,7 @@ public class RegistrationWrapperService {
                     log.info("Пользователь зарегистрирован");
                     userService.changeUserState(id, UserUsabilityState.REGISTERED);
                     return UserUsabilityState.REGISTERED;
-                } else messageService.sendCustomMessage(String.valueOf(id), "Введите валидную почту");
+                } else messageService.sendCustomMessage(id, "Введите валидную почту");
             }
         }
         return state;

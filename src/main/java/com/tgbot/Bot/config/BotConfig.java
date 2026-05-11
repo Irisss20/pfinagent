@@ -1,5 +1,7 @@
 package com.tgbot.Bot.config;
 
+import com.tgbot.Bot.webhook.WebhookUpdateDispatcher;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -8,28 +10,54 @@ import org.springframework.context.annotation.Configuration;
 import org.telegram.telegrambots.client.okhttp.OkHttpTelegramClient;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
+import org.telegram.telegrambots.webhook.starter.SpringTelegramWebhookBot;
 
 @Configuration
+@RequiredArgsConstructor
 public class BotConfig {
     private static final Logger log = LoggerFactory.getLogger(BotConfig.class);
-    @Value("${botToken}")
+    @Value("${bot.token:}")
     private String botToken;
+    @Value("${bot.mode:}") // longpolling или webhook
+    private String botMode;
+    @Value("${bot.webhook.url:}")
+    private String webhookUrl;
+    @Value("${bot.path}")
+    private String botPath;
 
     @Bean
-    public TelegramBotsLongPollingApplication createConnection(){ //без ошибок
-        log.info("Объект для создания подключения создан");
+    public TelegramBotsLongPollingApplication createConnection() { //без ошибок
+        log.info("Longpolling подключение создано");
         return new TelegramBotsLongPollingApplication();
     }
 
+
     @Bean
-    public String getBotToken(){
+    public String getBotToken() {
         log.info("Бот токен получен");
         return botToken;
     }
 
     @Bean
-    public TelegramClient createSender(){ //без ошибок
-        log.info("Объект для отправки сообщений создан");
+    public String getWebhookUrl() {
+        log.info("Webhook url получен");
+        return botToken;
+    }
+
+    @Bean
+    public String getBotMode() {
+        log.info("Режим получения настроен");
+        return botToken;
+    }
+
+    @Bean
+    public String getBotPath() {
+        return botPath;
+    }
+
+    @Bean
+    public TelegramClient createSender() { //без ошибок
+        log.info("Клиент отправки сообщений создан");
         return new OkHttpTelegramClient(this.botToken);
     }
 

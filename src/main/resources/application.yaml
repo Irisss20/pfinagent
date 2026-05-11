@@ -1,0 +1,42 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tgbotDB
+    username: postgres
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  main:
+    web-application-type: servlet
+
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      chat:
+        options:
+          model: claude-sonnet-4-5
+
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: gemini-3-flash-preview
+            temperature: 0.1
+            google-search-retrieval: true
+            max-output-tokens: 300
+
+    chat:
+      client:
+        enabled: false
+
+
+bot:
+  token: ${BOT_TOKEN}
+  name: test_pfinagentbot
+  path: agent
+  mode: webhook
+  webhook:
+    url: https://nvc93t-92-62-79-232.ru.tuna.am

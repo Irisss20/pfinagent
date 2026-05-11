@@ -1,5 +1,6 @@
 package com.tgbot.message;
 
+import com.tgbot.side.enums.MessageRoleState;
 import com.tgbot.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -15,6 +16,10 @@ import java.time.OffsetDateTime;
 @Setter
 @Table(name = "messages")
 public class MessageEntity {
+
+    @Enumerated(EnumType.STRING)
+    private MessageRoleState messageRole;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long messageId;
