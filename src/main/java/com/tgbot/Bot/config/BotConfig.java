@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.telegram.telegrambots.client.okhttp.OkHttpTelegramClient;
@@ -26,11 +27,22 @@ public class BotConfig {
     private String botPath;
 
     @Bean
-    public TelegramBotsLongPollingApplication createConnection() { //без ошибок
-        log.info("Longpolling подключение создано");
+    public TelegramBotsLongPollingApplication createLongpollingConnection() { //без ошибок
+        log.info("Агент Longpolling подключения создан");
         return new TelegramBotsLongPollingApplication();
     }
 
+//    @Bean
+//    @ConditionalOnProperty(name = "bot.mode", havingValue = "webhook")
+//    public SpringTelegramWebhookBot createWebhookConnection() {
+//        return new SpringTelegramWebhookBot(getBotPath(), webhookUpdateDispatcher::handle, null, null);
+//    }
+
+    @Bean
+    public TelegramClient createSender() { //без ошибок
+        log.info("Клиент отправки сообщений создан");
+        return new OkHttpTelegramClient(this.botToken);
+    }
 
     @Bean
     public String getBotToken() {
@@ -55,11 +67,6 @@ public class BotConfig {
         return botPath;
     }
 
-    @Bean
-    public TelegramClient createSender() { //без ошибок
-        log.info("Клиент отправки сообщений создан");
-        return new OkHttpTelegramClient(this.botToken);
-    }
 
 
 }

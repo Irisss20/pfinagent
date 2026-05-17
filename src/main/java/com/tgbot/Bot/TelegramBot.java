@@ -40,7 +40,7 @@ public class TelegramBot {
                 String text = update.getMessage().getText();
 
                 // сначала проверяем команды переключения
-                if (text.equalsIgnoreCase("1.клод") || text.equalsIgnoreCase("2.гемини")) {
+                if (text.equalsIgnoreCase("1.клод") || text.equalsIgnoreCase("2.гемини") || text.equalsIgnoreCase("3.гемини поиск")) {
                     bot.stateHandler(update);
                 } else bot.aiHandler(update);
             }

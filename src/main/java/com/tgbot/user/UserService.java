@@ -40,20 +40,22 @@ public class UserService {
 //    }
 
     @Transactional
-    public void registerUserName(Long id, String name) {
+    public void registerUserName(Long id, String name, UserUsabilityState state) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
         userProfile.setFirstName(name);
         userProfile.setUser(user);
+        changeUserState(id, state);
         userProfileRepository.save(userProfile);
     }
 
     @Transactional
-    public void registerUserEmail(Long id, String email) {
+    public void registerUserEmail(Long id, String email, UserUsabilityState state) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         UserProfileEntity userProfile = userProfileRepository.findByUser_UserId(id).orElse(new UserProfileEntity());
         userProfile.setEmail(email);
         userProfile.setUser(user);
+        changeUserState(id, state);
         userProfileRepository.save(userProfile);
     }
 
@@ -62,7 +64,6 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    @Transactional
     public void changeUserState(Long id, UserUsabilityState state) {
         UserEntity user = userRepository.findByUserId(id).orElseThrow();
         user.setUsabilityState(state);
@@ -75,7 +76,7 @@ public class UserService {
 
     public UserUsabilityState newbieState() {
         return UserUsabilityState.NEWBIE;
-    }
+    }   // первичный ярлык для пользователя в роутинге
 
     public boolean ifUserExists(Long id) {
         return userRepository.existsById(id);

@@ -4,12 +4,9 @@ import com.tgbot.Bot.config.BotConfig;
 import com.tgbot.Bot.longpolling.UpdateDispatcher;
 import com.tgbot.Bot.webhook.WebhookUpdateDispatcher;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
-import org.telegram.telegrambots.meta.api.methods.updates.SetWebhook;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.webhook.starter.SpringTelegramWebhookBot;
 import org.telegram.telegrambots.webhook.starter.TelegramBotsSpringWebhookApplication;
@@ -24,7 +21,7 @@ public class BotInitializer {
 
     private final TelegramBotsSpringWebhookApplication telegramBotsSpringWebhookApplication;
     private final WebhookUpdateDispatcher webhookUpdateDispatcher;
-    private SpringTelegramWebhookBot springTelegramWebhookBot;
+    private final SpringTelegramWebhookBot springTelegramWebhookBot;
 
     public BotInitializer(BotConfig botConfig, TelegramBotsLongPollingApplication telegramBotsLongPollingApplication, UpdateDispatcher updateDispatcher, TelegramBotsSpringWebhookApplication telegramBotsSpringWebhookApplication, WebhookUpdateDispatcher webhookUpdateDispatcher) {
         this.botConfig = botConfig;
@@ -32,21 +29,22 @@ public class BotInitializer {
         this.updateDispatcher = updateDispatcher;
         this.telegramBotsSpringWebhookApplication = telegramBotsSpringWebhookApplication;
         this.webhookUpdateDispatcher = webhookUpdateDispatcher;
-        this.springTelegramWebhookBot = create();
+        this.springTelegramWebhookBot = createWebhookConnection();
     }
 
-
-    public SpringTelegramWebhookBot create() {
+    public SpringTelegramWebhookBot createWebhookConnection() {
         return new SpringTelegramWebhookBot(botConfig.getBotPath(), webhookUpdateDispatcher::handle, null, null);
     }
-    @PostConstruct
+
+        @PostConstruct
     public void init() {
         try {
-            if (botConfig.getBotMode().equals("webhook")){
-            telegramBotsSpringWebhookApplication.registerBot(springTelegramWebhookBot);
+            if (botConfig.getBotMode().equals("webhook")) {
+                telegramBotsSpringWebhookApplication.registerBot(springTelegramWebhookBot);
+                log.info("Webhook подключение установлено!");
+            } else {telegramBotsLongPollingApplication.registerBot(botConfig.getBotToken(), updateDispatcher);
+            log.info("Longpolling подключение установлено!");
             }
-            else telegramBotsLongPollingApplication.registerBot(botConfig.getBotToken(), updateDispatcher);
-            log.info("Подключение установлено!");
         } catch (TelegramApiException e) {
             log.error("registerBot сломался: {}", e.getMessage());
         }

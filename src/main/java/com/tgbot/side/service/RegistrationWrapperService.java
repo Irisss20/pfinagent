@@ -17,22 +17,19 @@ public class RegistrationWrapperService {
     private final UserService userService;
     private static final Logger log = LoggerFactory.getLogger(RegistrationWrapperService.class);
 
-    @Transactional
     public UserUsabilityState waitingResponse(Long id, String text, UserUsabilityState state){
         switch (state){
             case WAITING_NAME -> {
                 if(DataInputValidation.isOnlyLetters(text)){
-                    userService.registerUserName(id, text);
-                    userService.changeUserState(id, UserUsabilityState.WAITING_EMAIL);
+                    userService.registerUserName(id, text, UserUsabilityState.WAITING_EMAIL);
                     messageService.sendCustomMessage(id, "Введите почту");
                     return UserUsabilityState.WAITING_EMAIL;
                 } else messageService.sendCustomMessage(id, "Введите валидное имя");
             }
             case WAITING_EMAIL -> {
                 if (DataInputValidation.isEmail(text) && !userService.ifEmailExists(text)){
-                    userService.registerUserEmail(id, text);
+                    userService.registerUserEmail(id, text, UserUsabilityState.REGISTERED);
                     log.info("Пользователь зарегистрирован");
-                    userService.changeUserState(id, UserUsabilityState.REGISTERED);
                     return UserUsabilityState.REGISTERED;
                 } else messageService.sendCustomMessage(id, "Введите валидную почту");
             }

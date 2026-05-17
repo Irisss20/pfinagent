@@ -15,11 +15,13 @@ import org.springframework.ai.anthropic.api.AnthropicApi;
 public class AiService {
 
     private final ChatClient gemini; // Инжектим тот самый клиент из конфига
+    private final ChatClient geminiSearch; // Инжектим тот самый клиент из конфига
     private final ChatClient claude; // Инжектим тот самый клиент из конфига
     private static final Logger log = LoggerFactory.getLogger(AiService.class);
 
-    public AiService(@Qualifier("googleChatClient") ChatClient gemini, @Qualifier("anthropicChatClient") ChatClient claude) {
+    public AiService(@Qualifier("googleChatClient") ChatClient gemini, @Qualifier("googleSearchGeminiClient") ChatClient geminiSearch, @Qualifier("anthropicChatClient") ChatClient claude) {
         this.gemini = gemini;
+        this.geminiSearch = geminiSearch;
         this.claude = claude;
     }
 
@@ -31,6 +33,15 @@ public class AiService {
                 .call()
                 .content();
     }
+    public String askGeminiSearch(String userMessage) {
+        log.info("Отправка запроса в ИИ...");
+
+        return geminiSearch.prompt()
+                .user(userMessage)
+                .call()
+                .content();
+    }
+
     public String askClaude(String userMessage) {
         log.info("Отправка запроса в ИИ...");
 

@@ -50,13 +50,32 @@ public class BotManager {
         }
         switch (switchIn) {
             case "принимаю" -> {
-                userService.changeUserState(userId, UserUsabilityState.WAITING_NAME);
-                messageService.sendCustomMessage(userId, "Введите ваше имя для регистрации");
+                boolean stateChanged = false;
+                try {
+                    userService.changeUserState(userId, UserUsabilityState.WAITING_NAME);
+                    stateChanged = true;
+                } catch (Exception e) {
+                    messageService.sendCustomMessage(userId, "Ошибка сервера, повторите позже...");
+                    log.error("Проблемы на сервере...");
+                }
+
+                if(stateChanged){
+                    messageService.sendCustomMessage(userId, "Введите ваше имя для регистрации");
+                }
 
             }
             case "не принимаю" -> {
-                userService.deleteUserFingerprint(userId);
-                messageService.sendCustomMessage(userId, "Ваш цифровой след удалён из базы данных. Для регистрации, отправьте новое сообщение...");
+                boolean userDeleted = false;
+                try {
+                    userService.deleteUserFingerprint(userId);
+                    userDeleted = true;
+                } catch (Exception e) {
+                    messageService.sendCustomMessage(userId, "Ошибка сервера, повторите позже...");
+                    log.error("Проблемы на сервере...");
+                }
+                if (userDeleted) {
+                    messageService.sendCustomMessage(userId, "Ваш цифровой след удалён из базы данных. Для регистрации, отправьте новое сообщение...");
+                }
             }
             default ->
                     messageService.sendCustomMessage(userId, "Пожалуйста, напишите четко: 'Принимаю' или 'Пе принимаю'");
@@ -92,18 +111,11 @@ public class BotManager {
             subscriptionService.changeUserState(userId, UserSubscriptionState.DENIED);
             messageService.sendCustomMessage(userId, "ВЫБРАН ГЕМИНИ");
 
-        }
-    }
+        } else if (userText.equalsIgnoreCase("3.гемини поиск")) {
+            subscriptionService.changeUserState(userId, UserSubscriptionState.TESTER);
+            messageService.sendCustomMessage(userId, "ВЫБРАН ГЕМИНИ С ГУГЛОМ");
 
-    public void geminiHandler(Update update){
-        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
-        String userText = update.getMessage().getText();
-        aiManager.responseGemini(userId, userText);
-    }
-    public void claudeHandler(Update update){
-        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
-        String userText = update.getMessage().getText();
-        aiManager.advancedResponseClaude(userId, userText);
+        }
     }
 
     public void aiHandler(Update update){
