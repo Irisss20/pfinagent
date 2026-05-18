@@ -5,7 +5,7 @@ public enum UserUsabilityState {
     SIGN_UP_STAGE,
     WAITING_NAME,
     WAITING_EMAIL,
-    WAITING_APPROVE,
+    WAITING_CITY,
     REGISTERED,
     CANCELLED,
     DEVELOPER,
