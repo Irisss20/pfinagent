@@ -1,7 +1,4 @@
 package com.tgbot.ai.config;
-
-import com.google.genai.types.GoogleSearch;
-import com.google.genai.types.ThinkingConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.anthropic.AnthropicChatModel;
@@ -13,7 +10,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class AiConfig {
-    private static final Logger log = LoggerFactory.getLogger(AiConfig.class);
 
     @Bean
     public ChatClient anthropicChatClient(AnthropicChatModel chatModel) {

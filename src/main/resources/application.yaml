@@ -27,7 +27,6 @@ spring:
 
 bot:
   token: ${BOT_TOKEN}
-  name: test_pfinagentbot
   path: agent
   mode: webhook
   webhook:

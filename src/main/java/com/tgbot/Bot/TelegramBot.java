@@ -1,13 +1,9 @@
 package com.tgbot.Bot;
 
-import com.tgbot.side.enums.UserSubscriptionState;
 import com.tgbot.side.enums.UserUsabilityState;
-import com.tgbot.user.UserEntity;
-import com.tgbot.user.UserRepository;
 import com.tgbot.user.UserService;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
@@ -15,10 +11,10 @@ import org.telegram.telegrambots.meta.api.objects.Update;
  * фильтрация потоков, связка всех сервисов для работы с бд
  * все нужные логи и сообщения
  */
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class TelegramBot {
-    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
     private final BotManager bot;
     private final UserService userService;
 

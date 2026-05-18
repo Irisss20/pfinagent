@@ -47,7 +47,7 @@ public class UserService {
         String city = aiService.extrudeTimezone(text);
         if (!city.equalsIgnoreCase("denied")){
             user.setTimezoneId(city);
-            changeUserState(id, UserUsabilityState.REGISTERED);
+            changeUserState(id, state);
             userRepository.save(user);
         }
     }

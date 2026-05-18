@@ -10,7 +10,6 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
-import java.util.Locale;
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -35,17 +34,6 @@ public class MessageService {
         } catch (TelegramApiException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    public void sendMessageSuccess(String chatId){
-        try {
-            SendMessage sendMessage = new SendMessage(chatId, "я получил сообщение)");
-            telegramClient.execute(sendMessage);
-
-        } catch (TelegramApiException e) {
-            throw new RuntimeException(e);
-        }
-
     }
 
     public void saveMessage(Long userId, String text, String role){

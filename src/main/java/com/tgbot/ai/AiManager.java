@@ -1,18 +1,13 @@
 package com.tgbot.ai;
 
 import com.tgbot.message.MessageService;
-import com.tgbot.side.enums.MessageRoleState;
 import com.tgbot.side.enums.UserSubscriptionState;
-import com.tgbot.side.enums.UserUsabilityState;
-import com.tgbot.side.util.TimeUtil;
 import com.tgbot.user.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 
@@ -31,7 +26,7 @@ public class AiManager implements Askable {
         String name = userProfile.getFirstName();
         OffsetDateTime joinedAt = user.getJoinedAt();
         String gmt = user.getTimezoneId();
-        ChatResponse response = aiService.greetingAi(id, name, joinedAt, gmt);
+        ChatResponse response = aiService.greetingAi(name, joinedAt, gmt);
         String textResponse = response.getResult().getOutput().getText();
         messageService.sendCustomMessage(id, textResponse);
     }
@@ -44,9 +39,11 @@ public class AiManager implements Askable {
             case "gemini" -> resp = aiService.askGemini(userMsg);
             case "gemini-search" -> resp = aiService.askGeminiSearch(userMsg);
         }
-        if (resp == null || resp.getResult() == null) {
+        if (resp == null) {
             messageService.sendCustomMessage(id, "Не удалось получить ответ от ИИ.");
             return;
+        } else {
+            resp.getResult();
         }
         Usage usage = resp.getMetadata().getUsage();
         Integer tokenIn = usage.getPromptTokens();
@@ -60,7 +57,6 @@ public class AiManager implements Askable {
 
     @Override
     public void askAi(Long id, String text, UserSubscriptionState state) {
-        String response = "";
         if (state == UserSubscriptionState.ALLOWED) {
             advancedResponse(id, text, "claude");
         } else if (state == UserSubscriptionState.TESTER) {

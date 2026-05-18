@@ -5,10 +5,7 @@ import com.tgbot.message.MessageService;
 import com.tgbot.user.UserService;
 import com.tgbot.side.util.DataInputValidation;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
