@@ -21,13 +21,10 @@ public class TelegramBot {
     private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
     private final BotManager bot;
     private final UserService userService;
-    private final UserRepository userRepository;
 
 
     public void handleUserMessage(Update update){
         Long userId = update.getMessage().getFrom().getId();
-        UserEntity user = userRepository.findByUserId(userId).orElseThrow();
-        UserSubscriptionState subState = user.getSubscriptionState();
         UserUsabilityState state = userService.ifUserExists(userId)
                 ? userService.getUserState(userId)
                 : userService.newbieState();
@@ -35,7 +32,7 @@ public class TelegramBot {
         switch (state){
             case NEWBIE                                      -> bot.firstMessageHandler(update);
             case SIGN_UP_STAGE                               -> bot.getSignUpHandler(update);
-            case WAITING_EMAIL, WAITING_NAME -> bot.getRegisterHandler(update);
+            case WAITING_EMAIL, WAITING_NAME, WAITING_CITY -> bot.getRegisterHandler(update);
             case REGISTERED -> {
                 String text = update.getMessage().getText();
 

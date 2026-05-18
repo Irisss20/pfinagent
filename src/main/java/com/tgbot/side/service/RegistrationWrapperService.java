@@ -15,23 +15,28 @@ import org.springframework.transaction.annotation.Transactional;
 public class RegistrationWrapperService {
     private final MessageService messageService;
     private final UserService userService;
-    private static final Logger log = LoggerFactory.getLogger(RegistrationWrapperService.class);
 
     public UserUsabilityState waitingResponse(Long id, String text, UserUsabilityState state){
-        switch (state){
+        switch (state) {
             case WAITING_NAME -> {
-                if(DataInputValidation.isOnlyLetters(text)){
+                if (DataInputValidation.isOnlyLetters(text)) {
                     userService.registerUserName(id, text, UserUsabilityState.WAITING_EMAIL);
                     messageService.sendCustomMessage(id, "Введите почту");
                     return UserUsabilityState.WAITING_EMAIL;
                 } else messageService.sendCustomMessage(id, "Введите валидное имя");
             }
             case WAITING_EMAIL -> {
-                if (DataInputValidation.isEmail(text) && !userService.ifEmailExists(text)){
-                    userService.registerUserEmail(id, text, UserUsabilityState.REGISTERED);
-                    log.info("Пользователь зарегистрирован");
-                    return UserUsabilityState.REGISTERED;
+                if (DataInputValidation.isEmail(text) && !userService.ifEmailExists(text)) {
+                    userService.registerUserEmail(id, text, UserUsabilityState.WAITING_CITY);
+                    messageService.sendCustomMessage(id, "Введите ваш город");
+                    return UserUsabilityState.WAITING_CITY;
                 } else messageService.sendCustomMessage(id, "Введите валидную почту");
+            }
+            case WAITING_CITY -> {
+                if (DataInputValidation.isOnlyLetters(text)) {
+                    userService.registerUserCity(id, text, UserUsabilityState.REGISTERED);
+                    return UserUsabilityState.REGISTERED;
+                } else messageService.sendCustomMessage(id, "Введите валидный город");
             }
         }
         return state;

@@ -1,55 +1,85 @@
 package com.tgbot.ai;
 
-import com.tgbot.Bot.config.BotConfig;
-import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.tgbot.side.util.TimeUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.ai.anthropic.api.AnthropicApi;
+
+import java.time.OffsetDateTime;
+
+@Slf4j
 @Service
 public class AiService {
 
     private final ChatClient gemini; // Инжектим тот самый клиент из конфига
-    private final ChatClient geminiSearch; // Инжектим тот самый клиент из конфига
     private final ChatClient claude; // Инжектим тот самый клиент из конфига
-    private static final Logger log = LoggerFactory.getLogger(AiService.class);
+    private final ChatClient greetingAi;
 
-    public AiService(@Qualifier("googleChatClient") ChatClient gemini, @Qualifier("googleSearchGeminiClient") ChatClient geminiSearch, @Qualifier("anthropicChatClient") ChatClient claude) {
+    public AiService(@Qualifier("googleChatClient") ChatClient gemini,
+                     @Qualifier("anthropicChatClient") ChatClient claude,
+                     @Qualifier("greetingAi") ChatClient greetingAi)
+    {
         this.gemini = gemini;
-        this.geminiSearch = geminiSearch;
         this.claude = claude;
+        this.greetingAi = greetingAi;
+    }
+    public String extrudeTimezone = "Ты умный поисковик, задача которого определять часовой пояс. Отдай СТРОГО в формате: \"Europe/Moscow\". Если пришел некорректный ввод или если нет такого города, отправь слово denied";
+
+    public ChatResponse greetingAi(Long id, String name, OffsetDateTime date, String gmt){
+        String time = TimeUtil.convertToFormattedTime(date, gmt);
+        log.info("Время формат - {}", time);
+        log.info("Отправка запроса в ИИ...");
+        return greetingAi.prompt()
+                .user(String.format("Ты должен поприветствоваться с новым пользователем, его зовут %s, он зарегистрировался %s", name, time ))
+                .call()
+                .chatResponse();
     }
 
-    public String askGemini(String userMessage) {
+    public String extrudeTimezone(String message){
+        return gemini.prompt()
+                .system(extrudeTimezone)
+                .options(GoogleGenAiChatOptions.builder()
+                        .temperature(0.0)
+                        .thinkingBudget(0)
+                        .model("gemini-flash-lite-latest")
+                        .thinkingBudget(512)
+                        .googleSearchRetrieval(true)
+                        .build())
+                .user(message)
+                .call()
+                .content();
+    }
+
+    public ChatResponse askGemini(String userMessage) {
         log.info("Отправка запроса в ИИ...");
 
         return gemini.prompt()
                 .user(userMessage)
+                .options(GoogleGenAiChatOptions.builder()
+                        .model("gemini-flash-latest")
+                        .temperature(0.5)
+                        .thinkingBudget(0)
+                        .build())
                 .call()
-                .content();
+                .chatResponse();
     }
-    public String askGeminiSearch(String userMessage) {
+    public ChatResponse askGeminiSearch(String userMessage) {
         log.info("Отправка запроса в ИИ...");
 
-        return geminiSearch.prompt()
+        return gemini.prompt()
                 .user(userMessage)
+                .options(GoogleGenAiChatOptions.builder().model("gemini-flash-lite-latest")
+                        .temperature(0.0)
+                        .thinkingBudget(0)
+                        .googleSearchRetrieval(true)
+                        .build())
                 .call()
-                .content();
+                .chatResponse();
     }
 
-    public String askClaude(String userMessage) {
-        log.info("Отправка запроса в ИИ...");
-
-        return claude.prompt()
-                .user(userMessage)
-                .call()
-                .content();
-    }
     public ChatResponse claudeRequest(String userMessage) {
         log.info("Отправка запроса в ИИ...");
 
@@ -58,28 +88,4 @@ public class AiService {
                 .call()
                 .chatResponse();
     }
-
-    public ChatClient.CallResponseSpec askGeminiA(String userMessage) {
-        log.info("Отправка запроса в ИИ...");
-
-        return gemini.prompt()
-                .user("Анализируй")
-                .options(GoogleGenAiChatOptions.builder()
-                        .model("gemini-2.5-pro")
-                        .thinkingBudget(8192)
-                        .build())
-                .call();
-    }
-
-    public String templateMsg(){
-        return gemini.prompt()
-                .user(u -> u
-                        .text("Tell me the names of 5 movies whose soundtrack was composed by {composer}")
-                        .param("composer", "John Williams"))
-                .call()
-                .content();
-
-    }
-
-
 }
