@@ -5,6 +5,7 @@ import com.tgbot.side.enums.UserUsabilityState;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SourceType;
 
 import java.time.OffsetDateTime;
 
@@ -24,7 +25,10 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     private UserSubscriptionState subscriptionState;
 
-    @CreationTimestamp
+    @CreationTimestamp(source = SourceType.VM)
     @Column(name = "joined_at", nullable = false)
     private OffsetDateTime joinedAt;
+
+    @Column(name = "timezone_id")
+    private String timezoneId;
 }
