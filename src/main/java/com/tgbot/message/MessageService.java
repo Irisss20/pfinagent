@@ -4,25 +4,34 @@ import com.tgbot.side.enums.MessageRoleState;
 import com.tgbot.user.UserEntity;
 import com.tgbot.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 import java.util.Locale;
-
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MessageService {
     private final TelegramClient telegramClient;
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
 
-    public void sendCustomMessage(Long chatId, String message) {
-        try {
-            SendMessage sendMessage = new SendMessage(String.valueOf(chatId), message);
-            telegramClient.execute(sendMessage);
+    public void sendCustomMessage(Long chatId, String text) {
+        if (text == null || text.strip().isEmpty()) {
+            log.error("Попытка отправить пустое сообщение пользователю {}", chatId);
+            text = "⚠ Произошла ошибка генерации ответа. Пожалуйста, попробуйте позже.";
+        }
 
+        SendMessage sendMessage = SendMessage.builder()
+                .chatId(chatId.toString())
+                .text(text)
+                .build();
+
+        try {
+            telegramClient.execute(sendMessage);
         } catch (TelegramApiException e) {
             throw new RuntimeException(e);
         }

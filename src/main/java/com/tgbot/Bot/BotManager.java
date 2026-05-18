@@ -1,30 +1,27 @@
 package com.tgbot.Bot;
 
 import com.tgbot.ai.AiManager;
-import com.tgbot.ai.AiService;
+import com.tgbot.message.MessageService;
 import com.tgbot.side.enums.UserSubscriptionState;
+import com.tgbot.side.enums.UserUsabilityState;
+import com.tgbot.side.service.RegistrationWrapperService;
 import com.tgbot.subsciption.SubscriptionService;
 import com.tgbot.user.UserEntity;
-import com.tgbot.side.enums.UserUsabilityState;
 import com.tgbot.user.UserRepository;
-import com.tgbot.side.service.RegistrationWrapperService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import com.tgbot.message.MessageService;
 import com.tgbot.user.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class BotManager {
-    private static final Logger log = LoggerFactory.getLogger(BotManager.class);
     private final MessageService messageService;
     private final UserService userService;
     private final UserRepository userRepository;
     private final RegistrationWrapperService registrationWrapperService;
-    private final AiService aiService;
     private final AiManager aiManager;
     private final SubscriptionService subscriptionService;
 
@@ -33,7 +30,7 @@ public class BotManager {
         Integer msgTime = update.getMessage().getDate();
         String userName = update.getMessage().getFrom().getFirstName();
 
-        userService.userFirstTimeState(userId, msgTime, userName);
+        userService.userFirstTimeState(userId, msgTime);
         messageService.sendCustomMessage(userId, "Здравствуйте, " + update.getMessage().getFrom().getFirstName()
                 + "\nДля работы с ботом надо принять условия для работы"
                 + "\nНапишите \"принимаю\"");
@@ -90,12 +87,10 @@ public class BotManager {
 
         UserEntity user = userRepository.findByUserId(userId).orElseThrow();
         UserUsabilityState state = user.getUsabilityState();
-
         UserUsabilityState newState = registrationWrapperService.waitingResponse(userId, update.getMessage().getText(), state);
         if (newState == UserUsabilityState.REGISTERED) {
-            messageService.sendCustomMessage(userId, "Спасибо за регистрацию!");// ПЛЮС вызов ИИ
-
-
+            messageService.sendCustomMessage(userId, "Спасибо за регистрацию!");
+            aiManager.greetingAfterRegistration(userId);
         }
     }
 

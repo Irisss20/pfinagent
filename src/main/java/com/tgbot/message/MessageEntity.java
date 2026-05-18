@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SourceType;
 
 import java.time.OffsetDateTime;
 
@@ -24,17 +25,15 @@ public class MessageEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long messageId;
 
-    @Column(name = "text_column")
+    @Column(columnDefinition = "TEXT")
     private String text;
 
-    @CreationTimestamp
+    @CreationTimestamp(source = SourceType.VM)
     @Column(name = "created_at")
     private OffsetDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
-
-
 
 }
