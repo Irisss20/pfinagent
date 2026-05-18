@@ -26,7 +26,7 @@ public class AiService {
         this.claude = claude;
         this.greetingAi = greetingAi;
     }
-    public String extrudeTimezone = "Ты умный поисковик, задача которого определять часовой пояс. Отдай СТРОГО в формате: \"Europe/Moscow\". Если пришел некорректный ввод или если нет такого города, отправь слово denied";
+    public String extrudeTimezone = "Ты умный поисковик, задача которого определять часовой пояс. Отдай СТРОГО в формате: \"Europe/Moscow\". Если пришел некорректный ввод или если нет такого города, пиши \"denied\"";
 
     public ChatResponse greetingAi(String name, OffsetDateTime date, String gmt){
         String time = TimeUtil.convertToFormattedTime(date, gmt);

@@ -1,5 +1,6 @@
 package com.tgbot.user;
 
+import com.tgbot.side.enums.ModelToUserResponseState;
 import com.tgbot.side.enums.UserSubscriptionState;
 import com.tgbot.side.enums.UserUsabilityState;
 import jakarta.persistence.*;
@@ -24,6 +25,9 @@ public class UserEntity {
 
     @Enumerated(EnumType.STRING)
     private UserSubscriptionState subscriptionState;
+
+    @Enumerated(EnumType.STRING)
+    private ModelToUserResponseState responseState;
 
     @CreationTimestamp(source = SourceType.VM)
     @Column(name = "joined_at", nullable = false)

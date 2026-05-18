@@ -19,82 +19,10 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 @RequiredArgsConstructor
 public class BotManager {
     private final MessageService messageService;
-    private final UserService userService;
     private final UserRepository userRepository;
-    private final RegistrationWrapperService registrationWrapperService;
     private final AiManager aiManager;
     private final SubscriptionService subscriptionService;
 
-    public void firstMessageHandler(Update update) {
-        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
-        Integer msgTime = update.getMessage().getDate();
-        String userName = update.getMessage().getFrom().getFirstName();
-
-        userService.userFirstTimeState(userId, msgTime);
-        messageService.sendCustomMessage(userId, "Здравствуйте, " + update.getMessage().getFrom().getFirstName()
-                + "\nДля работы с ботом надо принять условия для работы"
-                + "\nНапишите \"принимаю\"");
-    }
-
-    public void getSignUpHandler(Update update) {
-        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
-        Integer msgTime = update.getMessage().getDate();
-        String userName = update.getMessage().getFrom().getFirstName();
-        String switchIn = "";
-        if (update.getMessage().getText().trim().equalsIgnoreCase("принимаю")
-                || update.getMessage().getText().trim().equalsIgnoreCase("не принимаю")) {
-            switchIn = update.getMessage().getText().toLowerCase();
-        }
-        switch (switchIn) {
-            case "принимаю" -> {
-                boolean stateChanged = false;
-                try {
-                    userService.changeUserState(userId, UserUsabilityState.WAITING_NAME);
-                    stateChanged = true;
-                } catch (Exception e) {
-                    messageService.sendCustomMessage(userId, "Ошибка сервера, повторите позже...");
-                    log.error("Проблемы на сервере...");
-                }
-
-                if(stateChanged){
-                    messageService.sendCustomMessage(userId, "Введите ваше имя для регистрации");
-                }
-
-            }
-            case "не принимаю" -> {
-                boolean userDeleted = false;
-                try {
-                    userService.deleteUserFingerprint(userId);
-                    userDeleted = true;
-                } catch (Exception e) {
-                    messageService.sendCustomMessage(userId, "Ошибка сервера, повторите позже...");
-                    log.error("Проблемы на сервере...");
-                }
-                if (userDeleted) {
-                    messageService.sendCustomMessage(userId, "Ваш цифровой след удалён из базы данных. Для регистрации, отправьте новое сообщение...");
-                }
-            }
-            default ->
-                    messageService.sendCustomMessage(userId, "Пожалуйста, напишите четко: 'Принимаю' или 'Пе принимаю'");
-
-        }
-    }
-
-    public void getRegisterHandler(Update update) {
-        Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
-        Integer msgTime = update.getMessage().getDate();
-        String userName = update.getMessage().getFrom().getFirstName();
-
-        UserEntity user = userRepository.findByUserId(userId).orElseThrow();
-        UserUsabilityState state = user.getUsabilityState();
-        UserUsabilityState newState = registrationWrapperService.waitingResponse(userId, update.getMessage().getText(), state);
-        if (newState == UserUsabilityState.REGISTERED) {
-            messageService.sendCustomMessage(userId, "Спасибо за регистрацию!");
-            aiManager.greetingAfterRegistration(userId);
-        }
-    }
-
-    // Доступ к ИИ после регистрации
     public void stateHandler(Update update) {
         Long userId = update.getMessage().getFrom().getId(); // айди пользователя и айди чата воедино
         String userText = update.getMessage().getText();
