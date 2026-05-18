@@ -15,23 +15,22 @@ import org.springframework.context.annotation.Configuration;
 public class AiConfig {
     private static final Logger log = LoggerFactory.getLogger(AiConfig.class);
 
-
-//    @Bean
-//    public ChatClient chatClient(ChatClient.Builder builder) {
-//        return builder.build();
-//    }
     @Bean
     public ChatClient anthropicChatClient(AnthropicChatModel chatModel) {
-        log.info("Клод чат-клиент создан");
         return ChatClient.builder(chatModel).build();
     }
 
     @Bean("googleChatClient")
     public ChatClient googleChatClient(GoogleGenAiChatModel geminiModel) {
+        return ChatClient.builder(geminiModel).build();
+    }
+
+    @Bean("greetingAi")
+    public ChatClient greetingAi(GoogleGenAiChatModel geminiModel) {
         GoogleGenAiChatOptions options = GoogleGenAiChatOptions.builder()
-                .thinkingBudget(0)
-                .temperature(0.2)
-                .model("gemini-flash-lite-latest")
+                .thinkingBudget(512)
+                .temperature(1.0)
+                .model("gemini-2.5-flash-lite")
                 .build();
 
         return ChatClient.builder(geminiModel)
@@ -39,17 +38,5 @@ public class AiConfig {
                 .build();
     }
 
-    @Bean("googleSearchGeminiClient")
-    public ChatClient googleSearchGeminiClient(GoogleGenAiChatModel geminiModel) {
-        GoogleGenAiChatOptions options = GoogleGenAiChatOptions.builder()
-                .thinkingBudget(0)
-                .temperature(0.0)
-                .model("gemini-flash-lite-latest")
-                .googleSearchRetrieval(true)
-                .build();
 
-        return ChatClient.builder(geminiModel)
-                .defaultOptions(options)
-                .build();
-    }
 }
