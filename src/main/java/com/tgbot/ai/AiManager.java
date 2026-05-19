@@ -12,7 +12,6 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
-import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -24,6 +23,8 @@ public class AiManager implements Askable {
     private final UserProfileRepository userProfileRepository;
     private final UserService userService;
     private final BotService botService;
+
+
 
     public void registerUserCity(Long id, String text, UserUsabilityState state){
 
@@ -42,7 +43,7 @@ public class AiManager implements Askable {
                 log.error("Не удалось обработать... id {}", id, e);
                 messageService.sendCustomMessage(id, "Произошла ошибка на сервере. Попробуйте позже.");
             } finally {
-                botService.toReceive(id);
+                botService.toReceive(id); // блок сообщений убран
                 }
     }
 

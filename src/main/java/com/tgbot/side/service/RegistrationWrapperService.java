@@ -5,7 +5,6 @@ import com.tgbot.ai.AiManager;
 import com.tgbot.side.enums.UserUsabilityState;
 import com.tgbot.message.MessageService;
 import com.tgbot.user.UserEntity;
-import com.tgbot.user.UserRepository;
 import com.tgbot.user.UserService;
 import com.tgbot.side.util.DataInputValidation;
 import com.tgbot.user.UserStateService;
@@ -106,7 +105,7 @@ public class RegistrationWrapperService {
             case WAITING_CITY -> {
 
                 if (DataInputValidation.isOnlyLetters(text)) {
-                    botService.toPrevent(id);
+                    botService.toPrevent(id); // блок сообщений начало
                     CompletableFuture.runAsync(
                             ()-> aiManager.registerUserCity(id, text, UserUsabilityState.REGISTERED)
                     );

@@ -1,10 +1,8 @@
 package com.tgbot.Bot;
 
 import com.tgbot.message.MessageService;
-import com.tgbot.side.enums.ModelToUserResponseState;
 import com.tgbot.side.enums.UserUsabilityState;
 import com.tgbot.side.service.RegistrationWrapperService;
-import com.tgbot.user.UserEntity;
 import com.tgbot.user.UserService;
 import com.tgbot.user.UserStateService;
 import lombok.RequiredArgsConstructor;
@@ -21,9 +19,7 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 @RequiredArgsConstructor
 public class TelegramBot {
     private final BotManager bot;
-    private final UserService userService;
     private final RegistrationWrapperService registrationWrapperService;
-    private final MessageService messageService;
     private final UserStateService userStateService;
 
 
@@ -33,8 +29,12 @@ public class TelegramBot {
         }
 
         Long userId = update.getMessage().getFrom().getId();
+        UserUsabilityState state = userStateService.handleState(userId);
+        if (state == null) {
+            return; // Блокировка сработала, сообщение уже отправлено внутри handleState
+        }
 
-        switch (userStateService.handleState(userId)) {
+        switch (state) {
             case NEWBIE -> registrationWrapperService.firstMessageHandler(update);
             case SIGN_UP_STAGE -> registrationWrapperService.getSignUpHandler(update);
             case WAITING_EMAIL, WAITING_NAME, WAITING_CITY -> registrationWrapperService.getRegisterHandler(update);
